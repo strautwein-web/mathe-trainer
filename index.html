@@ -1581,26 +1581,23 @@
     /* ========================================================================
        5. EINGABEFELDER RENDERN
        ======================================================================== */
-    function renderInputsHTML(task, prefix, savedVal = null) {
+    function renderInputsHTML(task, prefix) {
       if (task.answerType === 'fraction') {
-        const nVal = savedVal ? (savedVal.num || '') : '';
-        const dVal = savedVal ? (savedVal.den || '') : '';
         return `
           <div style="display:flex; align-items:center; gap:12px;">
             <div class="frac-input-group">
-              <input type="text" inputmode="numeric" id="${prefix}-num" class="math-input" placeholder="Zähler" value="${nVal}" autocomplete="off">
+              <input type="text" inputmode="numeric" id="${prefix}-num" class="math-input" placeholder="Zähler" value="" autocomplete="off">
               <div class="frac-line"></div>
-              <input type="text" inputmode="numeric" id="${prefix}-den" class="math-input" placeholder="Nenner" value="${dVal}" autocomplete="off">
+              <input type="text" inputmode="numeric" id="${prefix}-den" class="math-input" placeholder="Nenner" value="" autocomplete="off">
             </div>
             ${task.unit ? `<span class="unit-label">${task.unit}</span>` : ''}
           </div>
           <div class="input-hint-small">Falls das Ergebnis eine ganze Zahl ist, kannst du den Nenner frei lassen oder 1 eintragen.</div>
         `;
       } else {
-        const decVal = savedVal ? (savedVal.dec || '') : '';
         return `
           <div class="decimal-input-wrap">
-            <input type="text" inputmode="decimal" id="${prefix}-dec" class="math-input" placeholder="z. B. 2,5" value="${decVal}" autocomplete="off">
+            <input type="text" inputmode="decimal" id="${prefix}-dec" class="math-input" placeholder="z. B. 2,5" value="" autocomplete="off">
             ${task.unit ? `<span class="unit-label">${task.unit}</span>` : ''}
           </div>
           <div class="input-hint-small">Du kannst Komma (,) oder Punkt (.) eingeben.</div>
@@ -1836,11 +1833,12 @@
     function renderExamQuestion() {
       const idx = examState.currentIndex;
       const task = examState.tasks[idx];
+      const savedAns = examState.answers[idx] || { num: '', den: '', dec: '' };
 
       // Navigations-Buttons
       const navEl = document.getElementById('exam-nav');
       navEl.innerHTML = examState.tasks.map((t, i) => {
-        const a = examState.answers[i];
+        const a = examState.answers[i] || { num: '', den: '', dec: '' };
         const hasVal = t.answerType === 'fraction' ? (a.num && a.num.trim() !== '') : (a.dec && a.dec.trim() !== '');
         return `<button class="exam-q-btn ${i === idx ? 'current' : ''} ${hasVal ? 'answered' : ''}" onclick="jumpExam(${i})">${i + 1}</button>`;
       }).join('');
@@ -1848,14 +1846,40 @@
       document.getElementById('exam-q-label').textContent = `Aufgabe ${idx + 1} von 10`;
       document.getElementById('exam-q-category').textContent = task.category;
       document.getElementById('exam-prompt').innerHTML = task.promptHtml;
-      document.getElementById('exam-inputs').innerHTML = renderInputsHTML(task, 'exam', examState.answers[idx]);
+
+      // Eingabefelder komplett neu aufbauen
+      const inputsContainer = document.getElementById('exam-inputs');
+      inputsContainer.innerHTML = renderInputsHTML(task, 'exam');
+
+      // Alle Eingabefelder explizit auf leer ("") zurücksetzen
+      inputsContainer.querySelectorAll('input').forEach(inp => {
+        inp.value = '';
+      });
+
+      // Nur wenn für genau diese Aufgabe bereits eine Antwort gespeichert wurde, wiederherstellen
+      if (task.answerType === 'fraction') {
+        const numInput = document.getElementById('exam-num');
+        const denInput = document.getElementById('exam-den');
+        if (numInput && savedAns.num && savedAns.num.trim() !== '') {
+          numInput.value = savedAns.num;
+        }
+        if (denInput && savedAns.den && savedAns.den.trim() !== '') {
+          denInput.value = savedAns.den;
+        }
+      } else {
+        const decInput = document.getElementById('exam-dec');
+        if (decInput && savedAns.dec && savedAns.dec.trim() !== '') {
+          decInput.value = savedAns.dec;
+        }
+      }
 
       document.getElementById('exam-prev-btn').disabled = idx === 0;
       document.getElementById('exam-next-btn').textContent = idx === 9 ? 'Fertig & Abgeben ✓' : 'Nächste →';
 
-      const firstInput = document.querySelector('#exam-inputs input');
+      // Fokus automatisch auf das erste Eingabefeld setzen & Enter-Taste binden
+      const firstInput = inputsContainer.querySelector('input');
       if (firstInput) firstInput.focus();
-      document.querySelectorAll('#exam-inputs input').forEach(inp => {
+      inputsContainer.querySelectorAll('input').forEach(inp => {
         inp.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') examNav(1);
         });
