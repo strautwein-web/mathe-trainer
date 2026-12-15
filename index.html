@@ -1944,6 +1944,37 @@
       });
     }
 
+    // Liest die aktuellen Eingabefelder einer Aufgabe aus
+    function readInputs(task, prefix) {
+      if (task.answerType === 'fraction') {
+        const numEl = document.getElementById(`${prefix}-num`);
+        const denEl = document.getElementById(`${prefix}-den`);
+        return {
+          num: numEl ? numEl.value : '',
+          den: denEl ? denEl.value : '',
+          dec: ''
+        };
+      } else {
+        const decEl = document.getElementById(`${prefix}-dec`);
+        return {
+          num: '',
+          den: '',
+          dec: decEl ? decEl.value : ''
+        };
+      }
+    }
+
+    /* ========================================================================
+       6. NAVIGATION & TRAININGSLOGIK
+       ======================================================================== */
+    function showView(viewId) {
+      ['view-home', 'view-training', 'view-exam', 'view-exam-result'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function goHome() {
       stopExamTimer();
       currentMode = 'home';
