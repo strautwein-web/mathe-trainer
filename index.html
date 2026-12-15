@@ -60,6 +60,248 @@
     }
 
     /* ==========================================================================
+       STARTSEITE MIT ROCK-STARTBILD & OVERLAY-BUTTONS
+       ========================================================================== */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: #0d0b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+    }
+
+    #start-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .start-image-container {
+      position: relative;
+      max-width: 960px;
+      width: 100%;
+      margin: auto;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .start-image-container img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .start-overlay-btn {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 12px;
+      background: transparent;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+
+    .start-overlay-btn:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .btn-overlay-nico {
+      left: 17.8%;
+      top: 86.5%;
+      width: 20.8%;
+      height: 9.2%;
+    }
+
+    .btn-overlay-nico:hover,
+    .btn-overlay-nico:active {
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.85);
+      border-color: rgba(125, 211, 252, 0.9);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .btn-overlay-luca {
+      left: 39.6%;
+      top: 86.5%;
+      width: 20.8%;
+      height: 9.2%;
+    }
+
+    .btn-overlay-luca:hover,
+    .btn-overlay-luca:active {
+      box-shadow: 0 0 20px rgba(251, 146, 60, 0.85);
+      border-color: rgba(253, 186, 116, 0.9);
+      background: rgba(251, 146, 60, 0.14);
+    }
+
+    .btn-overlay-anon {
+      left: 61.4%;
+      top: 86.5%;
+      width: 20.8%;
+      height: 9.2%;
+    }
+
+    .btn-overlay-nico:hover,
+    .btn-overlay-nico:active {
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.85);
+      border-color: rgba(125, 211, 252, 0.9);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .btn-overlay-luca {
+      left: 39.6%;
+      top: 86.5%;
+      width: 20.8%;
+      height: 8.2%;
+    }
+
+    .btn-overlay-luca:hover,
+    .btn-overlay-luca:active {
+      box-shadow: 0 0 20px rgba(251, 146, 60, 0.85);
+      border-color: rgba(253, 186, 116, 0.9);
+      background: rgba(251, 146, 60, 0.14);
+    }
+
+    .btn-overlay-anon {
+      left: 61.4%;
+      top: 86.5%;
+      width: 20.8%;
+      height: 8.2%;
+    }
+
+    .btn-overlay-anon:hover,
+    .btn-overlay-anon:active {
+      box-shadow: 0 0 20px rgba(226, 232, 240, 0.75);
+      border-color: rgba(241, 245, 249, 0.9);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Fallback-Startkarte (falls startbild.jpg nicht gefunden wird) */
+    .start-fallback-card {
+      max-width: 720px;
+      width: 100%;
+      margin: auto;
+      background: linear-gradient(145deg, #1a162b 0%, #110e1c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 36px 28px;
+      text-align: center;
+      color: #f8fafc;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .start-fallback-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.25);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .start-fallback-card h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #38bdf8, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .start-fallback-card .fallback-sub {
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      margin-bottom: 28px;
+    }
+
+    .fallback-btn-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .fallback-btn {
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 800;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      color: #ffffff;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .fallback-btn:active {
+      transform: scale(0.97);
+    }
+
+    .fallback-btn.nico {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .fallback-btn.nico:hover {
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.75);
+    }
+
+    .fallback-btn.luca {
+      background: linear-gradient(135deg, #ea580c, #fb923c);
+      box-shadow: 0 6px 20px rgba(251, 146, 60, 0.35);
+    }
+
+    .fallback-btn.luca:hover {
+      box-shadow: 0 0 24px rgba(251, 146, 60, 0.75);
+    }
+
+    .fallback-btn.anon {
+      background: linear-gradient(135deg, #475569, #64748b);
+      box-shadow: 0 6px 20px rgba(148, 163, 184, 0.25);
+    }
+
+    .fallback-btn.anon:hover {
+      box-shadow: 0 0 24px rgba(226, 232, 240, 0.55);
+    }
+
+    .fallback-note {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+    }
+
+    .btn-startscreen-nav {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-startscreen-nav:hover {
+      background: var(--primary-soft);
+      border-color: #c7d2fe;
+      color: var(--primary);
+    }
+
+    /* ==========================================================================
        HEADER & SPIELERWAHL
        ========================================================================== */
     .app-header {
@@ -791,6 +1033,56 @@
   <canvas id="confetti-canvas"></canvas>
 
   <!-- ======================================================================
+       VOLLFLÄCHIGE STARTSEITE MIT ROCK-STARTBILD (startbild.jpg)
+       ====================================================================== -->
+  <section id="start-screen" aria-label="Startseite Spielerwahl">
+    <div id="start-image-container" class="start-image-container">
+      <img
+        src="startbild.jpg"
+        alt="Mathe-Trainer Nico & Luca"
+        style="display:block; width:100%; height:auto;"
+        onerror="handleStartImageError()"
+      >
+      <button
+        type="button"
+        class="start-overlay-btn btn-overlay-nico"
+        aria-label="Als Nico starten"
+        onclick="startWithPlayer('Nico')"
+      ></button>
+      <button
+        type="button"
+        class="start-overlay-btn btn-overlay-luca"
+        aria-label="Als Luca starten"
+        onclick="startWithPlayer('Luca')"
+      ></button>
+      <button
+        type="button"
+        class="start-overlay-btn btn-overlay-anon"
+        aria-label="Ohne Namen starten"
+        onclick="startWithPlayer('Ohne Namen')"
+      ></button>
+    </div>
+
+    <!-- Fallback-Startkarte, falls startbild.jpg nicht geladen werden kann -->
+    <div id="start-fallback-card" class="start-fallback-card hidden">
+      <div class="start-fallback-badge">🎸 6. Klasse Gymnasium</div>
+      <h1>MATHE-TRAINER NICO &amp; LUCA</h1>
+      <p class="fallback-sub">Vorbereitung auf die Klassenarbeit am Freitag</p>
+
+      <div class="fallback-btn-group">
+        <button type="button" class="fallback-btn nico" onclick="startWithPlayer('Nico')">⭐ Nico</button>
+        <button type="button" class="fallback-btn luca" onclick="startWithPlayer('Luca')">⭐ Luca</button>
+        <button type="button" class="fallback-btn anon" onclick="startWithPlayer('Ohne Namen')">👤 Ohne Namen</button>
+      </div>
+
+      <p class="fallback-note">
+        Hinweis: Lade dein Bild als <strong>startbild.jpg</strong> in denselben GitHub-Ordner wie <strong>index.html</strong>, um das Rock-Startbild anzuzeigen.
+      </p>
+    </div>
+  </section>
+
+  <div id="app-shell" class="hidden">
+  <!-- ======================================================================
        HEADER MIT SPIELERWAHL & PUNKTESTAND
        ====================================================================== -->
   <header class="app-header">
@@ -804,6 +1096,10 @@
       </div>
 
       <div class="player-bar">
+        <button type="button" class="btn-startscreen-nav" onclick="showStartScreen()">
+          🎸 Startseite / Spieler wechseln
+        </button>
+
         <div class="player-pills" role="group" aria-label="Spieler wählen">
           <button class="player-pill" data-player="Nico" onclick="selectPlayer('Nico')">Nico</button>
           <button class="player-pill" data-player="Luca" onclick="selectPlayer('Luca')">Luca</button>
@@ -963,6 +1259,7 @@
     </section>
 
   </main>
+  </div> <!-- Ende #app-shell -->
 
   <!-- ======================================================================
        MODAL: REGELN & SPICKZETTEL
@@ -1095,6 +1392,38 @@
       currentPlayer = name;
       saveStats();
       updateHeaderUI();
+    }
+
+    function handleStartImageError() {
+      const imgContainer = document.getElementById('start-image-container');
+      const fallbackCard = document.getElementById('start-fallback-card');
+      if (imgContainer) imgContainer.classList.add('hidden');
+      if (fallbackCard) fallbackCard.classList.remove('hidden');
+    }
+
+    function startWithPlayer(name) {
+      selectPlayer(name);
+      const startScreen = document.getElementById('start-screen');
+      const appShell = document.getElementById('app-shell');
+      if (appShell) appShell.classList.remove('hidden');
+      goHome();
+      if (startScreen) {
+        startScreen.classList.add('fade-out');
+        setTimeout(() => {
+          startScreen.classList.add('hidden');
+          startScreen.classList.remove('fade-out');
+        }, 350);
+      }
+    }
+
+    function showStartScreen() {
+      stopExamTimer();
+      const startScreen = document.getElementById('start-screen');
+      const appShell = document.getElementById('app-shell');
+      if (appShell) appShell.classList.add('hidden');
+      if (startScreen) {
+        startScreen.classList.remove('hidden', 'fade-out');
+      }
     }
 
     function updateHeaderUI() {
@@ -1586,9 +1915,9 @@
         return `
           <div style="display:flex; align-items:center; gap:12px;">
             <div class="frac-input-group">
-              <input type="text" inputmode="numeric" id="${prefix}-num" class="math-input" placeholder="Zähler" value="" autocomplete="off">
+              <input type="text" inputmode="numeric" id="${prefix}-num" class="math-input" placeholder="Zähler" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
               <div class="frac-line"></div>
-              <input type="text" inputmode="numeric" id="${prefix}-den" class="math-input" placeholder="Nenner" value="" autocomplete="off">
+              <input type="text" inputmode="numeric" id="${prefix}-den" class="math-input" placeholder="Nenner" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
             </div>
             ${task.unit ? `<span class="unit-label">${task.unit}</span>` : ''}
           </div>
@@ -1597,7 +1926,7 @@
       } else {
         return `
           <div class="decimal-input-wrap">
-            <input type="text" inputmode="decimal" id="${prefix}-dec" class="math-input" placeholder="z. B. 2,5" value="" autocomplete="off">
+            <input type="text" inputmode="decimal" id="${prefix}-dec" class="math-input" placeholder="z. B. 2,5" value="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
             ${task.unit ? `<span class="unit-label">${task.unit}</span>` : ''}
           </div>
           <div class="input-hint-small">Du kannst Komma (,) oder Punkt (.) eingeben.</div>
@@ -1605,25 +1934,13 @@
       }
     }
 
-    function readInputs(task, prefix) {
-      if (task.answerType === 'fraction') {
-        return {
-          num: document.getElementById(`${prefix}-num`)?.value || '',
-          den: document.getElementById(`${prefix}-den`)?.value || ''
-        };
-      } else {
-        return {
-          dec: document.getElementById(`${prefix}-dec`)?.value || ''
-        };
-      }
-    }
-
-    /* ========================================================================
-       6. NAVIGATION & TRAININGSMODUS
-       ======================================================================== */
-    function showView(viewId) {
-      ['view-home', 'view-training', 'view-exam', 'view-exam-result'].forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+    // Hilfsfunktion: Leert alle Eingabefelder in einem Container explizit im DOM
+    function resetInputsInContainer(container) {
+      if (!container) return;
+      container.querySelectorAll('input').forEach(inp => {
+        inp.value = '';
+        inp.disabled = false;
+        inp.classList.remove('correct', 'wrong', 'warning');
       });
     }
 
@@ -1644,6 +1961,7 @@
         word: '⚽ Textaufgaben-Mix'
       };
       document.getElementById('training-title').textContent = titles[mode];
+      document.getElementById('training-inputs').innerHTML = '';
       showView('view-training');
       nextTrainingTask();
     }
@@ -1662,18 +1980,28 @@
       document.getElementById('training-progress').style.width = `${progressPct}%`;
 
       document.getElementById('training-prompt').innerHTML = currentTask.promptHtml;
-      document.getElementById('training-inputs').innerHTML = renderInputsHTML(currentTask, 'train');
 
-      document.getElementById('training-hint-box').classList.add('hidden');
-      document.getElementById('training-feedback-box').classList.add('hidden');
+      // Eingabefelder frisch rendern und explizit im DOM leeren
+      const inputsContainer = document.getElementById('training-inputs');
+      inputsContainer.innerHTML = renderInputsHTML(currentTask, 'train');
+      resetInputsInContainer(inputsContainer);
+
+      // Tipp- und Feedback-Boxen komplett leeren und ausblenden
+      const hintBox = document.getElementById('training-hint-box');
+      const feedbackBox = document.getElementById('training-feedback-box');
+      hintBox.innerHTML = '';
+      hintBox.classList.add('hidden');
+      feedbackBox.innerHTML = '';
+      feedbackBox.classList.add('hidden');
+
       document.getElementById('btn-check').classList.remove('hidden');
       document.getElementById('btn-hint').classList.remove('hidden');
       document.getElementById('btn-next').classList.add('hidden');
 
-      // Fokus auf erstes Eingabefeld + Enter-Taste binden
-      const firstInput = document.querySelector('#training-inputs input');
+      // Fokus auf erstes leeres Eingabefeld + Enter-Taste binden
+      const firstInput = inputsContainer.querySelector('input');
       if (firstInput) firstInput.focus();
-      document.querySelectorAll('#training-inputs input').forEach(inp => {
+      inputsContainer.querySelectorAll('input').forEach(inp => {
         inp.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             if (taskLocked) nextTrainingTask();
@@ -1787,6 +2115,7 @@
         showTimer: true
       };
 
+      document.getElementById('exam-inputs').innerHTML = '';
       showView('view-exam');
       startExamTimer();
       renderExamQuestion();
@@ -1852,9 +2181,7 @@
       inputsContainer.innerHTML = renderInputsHTML(task, 'exam');
 
       // Alle Eingabefelder explizit auf leer ("") zurücksetzen
-      inputsContainer.querySelectorAll('input').forEach(inp => {
-        inp.value = '';
-      });
+      resetInputsInContainer(inputsContainer);
 
       // Nur wenn für genau diese Aufgabe bereits eine Antwort gespeichert wurde, wiederherstellen
       if (task.answerType === 'fraction') {
