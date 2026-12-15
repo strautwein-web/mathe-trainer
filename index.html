@@ -83,203 +83,158 @@
 
     .start-image-container {
       position: relative;
+      aspect-ratio: 4 / 3;
       max-width: 960px;
       width: 100%;
       margin: auto;
       border-radius: 16px;
       overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #2b1d4a 0%, #161124 60%, #0d0b14 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
     }
 
-    .start-image-container img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .start-overlay-btn {
+    /* Startbild strikt als Hintergrund (fängt niemals Klicks ab) */
+    .start-bg-img {
       position: absolute;
-      cursor: pointer;
-      border-radius: 12px;
-      background: transparent;
-      border: 2px solid transparent;
-      transition: all 0.2s ease;
-      padding: 0;
-    }
-
-    .start-overlay-btn:focus-visible {
-      outline: 3px solid #ffffff;
-      outline-offset: 2px;
-    }
-
-    .btn-overlay-nico {
-      left: 17.8%;
-      top: 86.5%;
-      width: 20.8%;
-      height: 9.2%;
-    }
-
-    .btn-overlay-nico:hover,
-    .btn-overlay-nico:active {
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.85);
-      border-color: rgba(125, 211, 252, 0.9);
-      background: rgba(56, 189, 248, 0.14);
-    }
-
-    .btn-overlay-luca {
-      left: 39.6%;
-      top: 86.5%;
-      width: 20.8%;
-      height: 9.2%;
-    }
-
-    .btn-overlay-luca:hover,
-    .btn-overlay-luca:active {
-      box-shadow: 0 0 20px rgba(251, 146, 60, 0.85);
-      border-color: rgba(253, 186, 116, 0.9);
-      background: rgba(251, 146, 60, 0.14);
-    }
-
-    .btn-overlay-anon {
-      left: 61.4%;
-      top: 86.5%;
-      width: 20.8%;
-      height: 9.2%;
-    }
-
-    .btn-overlay-nico:hover,
-    .btn-overlay-nico:active {
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.85);
-      border-color: rgba(125, 211, 252, 0.9);
-      background: rgba(56, 189, 248, 0.14);
-    }
-
-    .btn-overlay-luca {
-      left: 39.6%;
-      top: 86.5%;
-      width: 20.8%;
-      height: 8.2%;
-    }
-
-    .btn-overlay-luca:hover,
-    .btn-overlay-luca:active {
-      box-shadow: 0 0 20px rgba(251, 146, 60, 0.85);
-      border-color: rgba(253, 186, 116, 0.9);
-      background: rgba(251, 146, 60, 0.14);
-    }
-
-    .btn-overlay-anon {
-      left: 61.4%;
-      top: 86.5%;
-      width: 20.8%;
-      height: 8.2%;
-    }
-
-    .btn-overlay-anon:hover,
-    .btn-overlay-anon:active {
-      box-shadow: 0 0 20px rgba(226, 232, 240, 0.75);
-      border-color: rgba(241, 245, 249, 0.9);
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    /* Fallback-Startkarte (falls startbild.jpg nicht gefunden wird) */
-    .start-fallback-card {
-      max-width: 720px;
+      inset: 0;
       width: 100%;
-      margin: auto;
-      background: linear-gradient(145deg, #1a162b 0%, #110e1c 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 22px;
-      padding: 36px 28px;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Fallback-Titel (nur sichtbar, wenn startbild.jpg nicht geladen wird) */
+    .start-fallback-header {
+      position: absolute;
+      top: 10%;
+      left: 6%;
+      right: 6%;
+      z-index: 10;
       text-align: center;
       color: #f8fafc;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
     }
 
     .start-fallback-badge {
       display: inline-block;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(79, 70, 229, 0.25);
-      border: 1px solid rgba(129, 140, 248, 0.45);
+      background: rgba(79, 70, 229, 0.28);
+      border: 1px solid rgba(129, 140, 248, 0.5);
       color: #c7d2fe;
-      font-size: 0.82rem;
+      font-size: clamp(0.7rem, 1.5vw, 0.85rem);
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 16px;
+      margin-bottom: clamp(8px, 2vw, 16px);
     }
 
-    .start-fallback-card h1 {
-      font-size: 2rem;
+    .start-fallback-header h1 {
+      font-size: clamp(1.35rem, 4.2vw, 2.6rem);
       font-weight: 900;
       margin-bottom: 8px;
+      line-height: 1.15;
       background: linear-gradient(90deg, #38bdf8, #fb923c);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .start-fallback-card .fallback-sub {
+    .start-fallback-header .fallback-sub {
       color: #cbd5e1;
-      font-size: 1.05rem;
-      margin-bottom: 28px;
+      font-size: clamp(0.85rem, 2.2vw, 1.15rem);
+      margin-bottom: clamp(12px, 3vw, 26px);
     }
 
-    .fallback-btn-group {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 14px;
-      margin-bottom: 26px;
-    }
-
-    .fallback-btn {
-      font-family: inherit;
-      font-size: 1.1rem;
+    .start-fallback-header .fallback-ask {
+      font-size: clamp(0.8rem, 2vw, 1.05rem);
       font-weight: 800;
-      padding: 16px 20px;
-      border-radius: 14px;
-      border: 2px solid transparent;
+      letter-spacing: 0.08em;
+      color: #fde68a;
+      text-transform: uppercase;
+    }
+
+    /* Vordergrund-Auswahlleiste für die 3 Spieler-Buttons */
+    .start-btn-bar {
+      position: absolute;
+      bottom: 4.5%;
+      left: 16%;
+      right: 16%;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(6px, 1.5vw, 16px);
+      align-items: center;
+    }
+
+    .start-player-btn {
+      font-family: inherit;
+      font-size: clamp(0.75rem, 2vw, 1.15rem);
+      font-weight: 800;
+      padding: clamp(8px, 1.6vw, 14px) clamp(6px, 1.2vw, 16px);
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
       cursor: pointer;
       color: #ffffff;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    .fallback-btn:active {
+    .start-player-btn:active {
       transform: scale(0.97);
     }
 
-    .fallback-btn.nico {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    .start-player-btn:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
     }
 
-    .fallback-btn.nico:hover {
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.75);
+    .start-player-btn.nico {
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45);
     }
 
-    .fallback-btn.luca {
-      background: linear-gradient(135deg, #ea580c, #fb923c);
-      box-shadow: 0 6px 20px rgba(251, 146, 60, 0.35);
+    .start-player-btn.nico:hover {
+      border-color: #e0f2fe;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.9);
+      transform: translateY(-2px);
     }
 
-    .fallback-btn.luca:hover {
-      box-shadow: 0 0 24px rgba(251, 146, 60, 0.75);
+    .start-player-btn.luca {
+      background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.45);
     }
 
-    .fallback-btn.anon {
-      background: linear-gradient(135deg, #475569, #64748b);
-      box-shadow: 0 6px 20px rgba(148, 163, 184, 0.25);
+    .start-player-btn.luca:hover {
+      border-color: #ffedd5;
+      box-shadow: 0 0 24px rgba(249, 115, 22, 0.9);
+      transform: translateY(-2px);
     }
 
-    .fallback-btn.anon:hover {
-      box-shadow: 0 0 24px rgba(226, 232, 240, 0.55);
+    .start-player-btn.anon {
+      background: linear-gradient(135deg, #475569 0%, #94a3b8 100%);
+      box-shadow: 0 6px 20px rgba(148, 163, 184, 0.35);
     }
 
-    .fallback-note {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 14px;
+    .start-player-btn.anon:hover {
+      border-color: #f1f5f9;
+      box-shadow: 0 0 24px rgba(226, 232, 240, 0.8);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 560px) {
+      .start-btn-bar {
+        left: 5%;
+        right: 5%;
+        bottom: 4%;
+      }
     }
 
     .btn-startscreen-nav {
@@ -1033,51 +988,48 @@
   <canvas id="confetti-canvas"></canvas>
 
   <!-- ======================================================================
-       VOLLFLÄCHIGE STARTSEITE MIT ROCK-STARTBILD (startbild.jpg)
+       VOLLFLÄCHIGE STARTSEITE MIT ROCK-STARTBILD ALS HINTERGRUND
        ====================================================================== -->
   <section id="start-screen" aria-label="Startseite Spielerwahl">
     <div id="start-image-container" class="start-image-container">
+      <!-- Hintergrundbild (z-index: 1, pointer-events: none) -->
       <img
+        id="start-bg-img"
+        class="start-bg-img"
         src="startbild.jpg"
         alt="Mathe-Trainer Nico & Luca"
-        style="display:block; width:100%; height:auto;"
         onerror="handleStartImageError()"
       >
-      <button
-        type="button"
-        class="start-overlay-btn btn-overlay-nico"
-        aria-label="Als Nico starten"
-        onclick="startWithPlayer('Nico')"
-      ></button>
-      <button
-        type="button"
-        class="start-overlay-btn btn-overlay-luca"
-        aria-label="Als Luca starten"
-        onclick="startWithPlayer('Luca')"
-      ></button>
-      <button
-        type="button"
-        class="start-overlay-btn btn-overlay-anon"
-        aria-label="Ohne Namen starten"
-        onclick="startWithPlayer('Ohne Namen')"
-      ></button>
-    </div>
 
-    <!-- Fallback-Startkarte, falls startbild.jpg nicht geladen werden kann -->
-    <div id="start-fallback-card" class="start-fallback-card hidden">
-      <div class="start-fallback-badge">🎸 6. Klasse Gymnasium</div>
-      <h1>MATHE-TRAINER NICO &amp; LUCA</h1>
-      <p class="fallback-sub">Vorbereitung auf die Klassenarbeit am Freitag</p>
-
-      <div class="fallback-btn-group">
-        <button type="button" class="fallback-btn nico" onclick="startWithPlayer('Nico')">⭐ Nico</button>
-        <button type="button" class="fallback-btn luca" onclick="startWithPlayer('Luca')">⭐ Luca</button>
-        <button type="button" class="fallback-btn anon" onclick="startWithPlayer('Ohne Namen')">👤 Ohne Namen</button>
+      <!-- Fallback-Überschrift (nur sichtbar, falls startbild.jpg nicht geladen werden kann) -->
+      <div id="start-fallback-header" class="start-fallback-header hidden">
+        <div class="start-fallback-badge">🎸 6. Klasse Gymnasium</div>
+        <h1>MATHE-TRAINER – NICO &amp; LUCA</h1>
+        <p class="fallback-sub">Vorbereitung auf die Klassenarbeit am Freitag</p>
+        <div class="fallback-ask">WER TRAINIERT HEUTE?</div>
       </div>
 
-      <p class="fallback-note">
-        Hinweis: Lade dein Bild als <strong>startbild.jpg</strong> in denselben GitHub-Ordner wie <strong>index.html</strong>, um das Rock-Startbild anzuzeigen.
-      </p>
+      <!-- Vordergrund-Buttons (z-index: 20, immer sichtbar und anklickbar) -->
+      <div class="start-btn-bar" role="group" aria-label="Spieler auswählen">
+        <button
+          type="button"
+          class="start-player-btn nico"
+          aria-label="Als Nico starten"
+          onclick="startWithPlayer('Nico')"
+        >★ Nico</button>
+        <button
+          type="button"
+          class="start-player-btn luca"
+          aria-label="Als Luca starten"
+          onclick="startWithPlayer('Luca')"
+        >★ Luca</button>
+        <button
+          type="button"
+          class="start-player-btn anon"
+          aria-label="Ohne Namen starten"
+          onclick="startWithPlayer('Ohne Namen')"
+        >👤 Ohne Namen</button>
+      </div>
     </div>
   </section>
 
@@ -1395,10 +1347,10 @@
     }
 
     function handleStartImageError() {
-      const imgContainer = document.getElementById('start-image-container');
-      const fallbackCard = document.getElementById('start-fallback-card');
-      if (imgContainer) imgContainer.classList.add('hidden');
-      if (fallbackCard) fallbackCard.classList.remove('hidden');
+      const bgImg = document.getElementById('start-bg-img');
+      const fallbackHeader = document.getElementById('start-fallback-header');
+      if (bgImg) bgImg.classList.add('hidden');
+      if (fallbackHeader) fallbackHeader.classList.remove('hidden');
     }
 
     function startWithPlayer(name) {
