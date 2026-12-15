@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mathe-Trainer 6. Klasse – Fit für Freitag!</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & GRUNDLAYOUT (Rein CSS, keine externen Abhängigkeiten)
+       ========================================================================== */
+    :root {
+      --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e8f5e9 100%);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success: #10b981;
+      --success-soft: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-soft: #fffbeb;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --border: #e2e8f0;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Konfetti-Canvas im Vordergrund (klickdurchlässig) */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ==========================================================================
+       HEADER & SPIELERWAHL
+       ========================================================================== */
+    .app-header {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .player-pills {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .player-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .player-pill:hover {
+      color: var(--text-main);
+    }
+
+    .player-pill.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    .stats-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .stat-badge.points {
+      color: #b45309;
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .stat-badge.streak {
+      color: #c2410c;
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    /* ==========================================================================
+       HAUPTCONTAINER & STARTSEITE
+       ========================================================================== */
+    .container {
+      max-width: 960px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .hero-text h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .hero-text p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 560px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-warning {
+      background: var(--warning-soft);
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .btn-warning:hover {
+      background: #fef3c7;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    /* Modus-Karten Grid */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .mode-card.exam-card {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: white;
+      grid-column: 1 / -1;
+    }
+
+    .mode-card.exam-card p {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .mode-card.exam-card:hover {
+      border-color: #c7d2fe;
+    }
+
+    .mode-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .icon-blue { background: #e0e7ff; color: #4338ca; }
+    .icon-green { background: #dcfce7; color: #15803d; }
+    .icon-amber { background: #fef3c7; color: #b45309; }
+    .icon-purple { background: #f3e8ff; color: #7e22ce; }
+    .icon-exam { background: rgba(255, 255, 255, 0.2); color: white; }
+
+    .mode-card h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .mode-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      flex-grow: 1;
+    }
+
+    .mode-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      align-self: flex-start;
+    }
+
+    .exam-card .mode-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: white;
+    }
+
+    /* ==========================================================================
+       TRAININGS- & PRÜFUNGSANSICHT
+       ========================================================================== */
+    .workspace-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .workspace-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #10b981);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .task-prompt {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .math-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 1.8rem;
+      font-weight: 800;
+      padding: 18px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin: 16px 0 24px;
+    }
+
+    /* Echte übereinanderstehende Brüche */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .frac .num {
+      padding: 0 6px 3px;
+      border-bottom: 2.5px solid currentColor;
+    }
+
+    .frac .den {
+      padding: 3px 6px 0;
+    }
+
+    .frac.sm {
+      font-size: 0.95em;
+    }
+
+    .frac.sm .num {
+      border-bottom-width: 1.8px;
+      padding: 0 4px 1px;
+    }
+
+    .frac.sm .den {
+      padding: 1px 4px 0;
+    }
+
+    /* Eingabebereiche */
+    .input-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .frac-input-group {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 14px 22px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+    }
+
+    .frac-input-group:focus-within {
+      border-color: var(--primary);
+      background: white;
+    }
+
+    .frac-line {
+      width: 96px;
+      height: 3px;
+      background: var(--text-main);
+      border-radius: 2px;
+    }
+
+    .math-input {
+      width: 100px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 1.4rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      background: white;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .math-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .decimal-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .decimal-input-wrap .math-input {
+      width: 170px;
+    }
+
+    .unit-label {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .input-hint-small {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Feedback- & Tipp-Boxen */
+    .feedback-box {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.success {
+      background: var(--success-soft);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .feedback-box.warning {
+      background: var(--warning-soft);
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    .feedback-box.error {
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .feedback-box.hint {
+      background: var(--primary-soft);
+      border: 1px solid #c7d2fe;
+      color: #3730a3;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .solution-steps {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.12);
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+
+    /* ==========================================================================
+       PROBEKLASSENARBEIT (NAVIGATION & AUSWERTUNG)
+       ========================================================================== */
+    .exam-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .exam-q-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: white;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .exam-q-btn.current {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+    }
+
+    .exam-q-btn.answered:not(.current) {
+      background: #e0e7ff;
+      border-color: #a5b4fc;
+      color: #3730a3;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .grade-card {
+      text-align: center;
+      padding: 28px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .grade-circle {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+
+    .review-item {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 12px;
+      border-left: 5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .review-item.ok { border-left-color: var(--success); }
+    .review-item.partial { border-left-color: var(--warning); }
+    .review-item.fail { border-left-color: var(--danger); }
+
+    /* ==========================================================================
+       MODALS (SPICKZETTEL & BESTÄTIGUNG)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-close {
+      background: var(--surface-soft);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .cheat-section {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .cheat-section h3 {
+      font-size: 1.02rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .cheat-section ul {
+      padding-left: 18px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .cheat-section li {
+      margin-bottom: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .hero-text h1 { font-size: 1.3rem; }
+      .task-prompt { font-size: 1.08rem; }
+      .math-display { font-size: 1.45rem; }
+      .header-inner { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ======================================================================
+       HEADER MIT SPIELERWAHL & PUNKTESTAND
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" onclick="goHome()" title="Zur Startseite">
+        <div class="brand-icon">∑</div>
+        <div>
+          <div class="brand-title">Mathe-Trainer 6. Klasse</div>
+          <div class="brand-sub">Fit für die Klassenarbeit am Freitag</div>
+        </div>
+      </div>
+
+      <div class="player-bar">
+        <div class="player-pills" role="group" aria-label="Spieler wählen">
+          <button class="player-pill" data-player="Nico" onclick="selectPlayer('Nico')">Nico</button>
+          <button class="player-pill" data-player="Luca" onclick="selectPlayer('Luca')">Luca</button>
+          <button class="player-pill" data-player="Ohne Namen" onclick="selectPlayer('Ohne Namen')">Ohne Namen</button>
+        </div>
+
+        <div class="stats-badges">
+          <div class="stat-badge points" title="Gesammelte Sterne">⭐ <span id="stat-points">0</span></div>
+          <div class="stat-badge streak" title="Aktuelle Serie">🔥 <span id="stat-streak">0</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       HAUPTBEREICH
+       ====================================================================== -->
+  <main class="container">
+
+    <!-- 1. STARTSEITE -->
+    <section id="view-home">
+      <div class="hero-card">
+        <div class="hero-text">
+          <h1 id="welcome-heading">Hey Nico, bereit für Mathe? 🚀</h1>
+          <p>Trainiere gezielt alle 4 Themen für deine Klassenarbeit am Freitag – mit sofortigen Tipps, Rechenwegen und einer echten Probeklassenarbeit!</p>
+        </div>
+        <button class="btn btn-warning" onclick="openCheatSheet()">
+          📖 Regeln & Spickzettel
+        </button>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card" onclick="startTraining('fractions')">
+          <div class="mode-icon icon-blue">¾</div>
+          <h2>Brüche addieren & subtrahieren</h2>
+          <p>Gleichnamige und ungleichnamige Brüche sicher berechnen, Hauptnenner finden und vollständig kürzen.</p>
+          <span class="mode-tag">Unendlich Aufgaben</span>
+        </button>
+
+        <button class="mode-card" onclick="startTraining('rounding')">
+          <div class="mode-icon icon-green">≈</div>
+          <h2>Dezimalzahlen runden</h2>
+          <p>Runden auf Einer, Zehntel, Hundertstel und Tausendstel – inklusive kniffliger Überträge über die 9.</p>
+          <span class="mode-tag">Unendlich Aufgaben</span>
+        </button>
+
+        <button class="mode-card" onclick="startTraining('convert')">
+          <div class="mode-icon icon-amber">⇄</div>
+          <h2>Brüche in Dezimalzahlen</h2>
+          <p>Brüche durch Erweitern auf 10, 100 oder 1000 oder durch Dividieren in Dezimalzahlen umwandeln.</p>
+          <span class="mode-tag">Unendlich Aufgaben</span>
+        </button>
+
+        <button class="mode-card" onclick="startTraining('word')">
+          <div class="mode-icon icon-purple">⚽</div>
+          <h2>Textaufgaben-Mix</h2>
+          <p>Alltagsnahe Aufgaben rund um Fußball, Pizza, Einkaufen, Fahrradfahren und Backen mit Schritt-für-Schritt-Lösung.</p>
+          <span class="mode-tag">18 Textaufgaben</span>
+        </button>
+
+        <button class="mode-card exam-card" onclick="startExam()">
+          <div class="mode-icon icon-exam">📝</div>
+          <h2>Probeklassenarbeit (10 Aufgaben)</h2>
+          <p>Teste dich unter echten Bedingungen! 10 gemischte Aufgaben aus allen 4 Themenbereichen, optionaler Timer und am Ende deine deutsche Schulnote (1–6) mit kompletter Auswertung.</p>
+          <span class="mode-tag">Echter Klassenarbeits-Check</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. TRAININGSANSICHT (Module 1–4) -->
+    <section id="view-training" class="hidden">
+      <div class="workspace-header">
+        <div class="workspace-title">
+          <button class="btn btn-secondary" onclick="goHome()" style="padding: 8px 12px;">← Zurück</button>
+          <span id="training-title">Training</span>
+        </div>
+        <button class="btn btn-warning" onclick="openCheatSheet()" style="padding: 8px 14px; font-size: 0.88rem;">
+          📖 Spickzettel
+        </button>
+      </div>
+
+      <div class="progress-wrap" title="Session-Fortschritt (10 Aufgaben pro Runde)">
+        <div class="progress-bar" id="training-progress"></div>
+      </div>
+
+      <div class="task-card">
+        <div class="task-meta">
+          <span id="training-counter">Aufgabe 1</span>
+          <span id="training-streak-msg" style="color: var(--success);"></span>
+        </div>
+
+        <div id="training-prompt" class="task-prompt"></div>
+
+        <!-- Dynamischer Eingabebereich -->
+        <div id="training-inputs" class="input-area"></div>
+
+        <!-- Aktionsbuttons -->
+        <div class="action-row">
+          <button class="btn btn-warning" id="btn-hint" onclick="showHint()">💡 Tipp</button>
+          <button class="btn btn-primary" id="btn-check" onclick="checkTrainingAnswer()">✓ Prüfen</button>
+          <button class="btn btn-success hidden" id="btn-next" onclick="nextTrainingTask()">Nächste Aufgabe →</button>
+        </div>
+
+        <!-- Tipp- & Feedback-Bereich -->
+        <div id="training-hint-box" class="feedback-box hint hidden"></div>
+        <div id="training-feedback-box" class="feedback-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- 3. PROBEKLASSENARBEIT -->
+    <section id="view-exam" class="hidden">
+      <div class="workspace-header">
+        <div class="workspace-title">
+          <button class="btn btn-secondary" onclick="confirmLeaveExam()" style="padding: 8px 12px;">← Abbrechen</button>
+          <span>📝 Probeklassenarbeit</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="timer-pill" id="exam-timer-btn" onclick="toggleExamTimer()" title="Timer ein-/ausblenden">
+            ⏱️ <span id="exam-timer-text">00:00</span>
+          </button>
+          <button class="btn btn-success" onclick="confirmSubmitExam()" style="padding: 8px 14px;">Abgeben ✓</button>
+        </div>
+      </div>
+
+      <div class="exam-nav" id="exam-nav"></div>
+
+      <div class="task-card">
+        <div class="task-meta">
+          <span id="exam-q-label">Aufgabe 1 von 10</span>
+          <span id="exam-q-category">Thema</span>
+        </div>
+
+        <div id="exam-prompt" class="task-prompt"></div>
+        <div id="exam-inputs" class="input-area"></div>
+
+        <div class="action-row" style="justify-content: space-between; margin-top: 24px;">
+          <button class="btn btn-secondary" id="exam-prev-btn" onclick="examNav(-1)">← Vorherige</button>
+          <button class="btn btn-primary" id="exam-next-btn" onclick="examNav(1)">Nächste →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROBEKLASSENARBEIT AUSWERTUNG -->
+    <section id="view-exam-result" class="hidden">
+      <div class="grade-card">
+        <div class="grade-circle" id="result-grade-circle">1</div>
+        <h2 id="result-headline" style="font-size:1.5rem; margin-bottom:6px;">Super gemacht!</h2>
+        <p id="result-summary" style="color:var(--text-muted); margin-bottom:18px;"></p>
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="startExam()">Neue Probeklassenarbeit</button>
+          <button class="btn btn-secondary" onclick="goHome()">Zur Startseite</button>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 12px; font-size: 1.15rem;">Detaillierte Auswertung aller 10 Aufgaben:</h3>
+      <div id="exam-review-list"></div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       MODAL: REGELN & SPICKZETTEL
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-cheatsheet" onclick="if(event.target===this) closeCheatSheet()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 style="font-size: 1.25rem;">📖 Regeln & Spickzettel (6. Klasse)</h2>
+        <button class="modal-close" onclick="closeCheatSheet()" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="cheat-section">
+        <h3>1. Brüche addieren & subtrahieren</h3>
+        <ul>
+          <li><strong>Gleichnamige Brüche</strong> (gleicher Nenner): Zähler addieren/subtrahieren, Nenner bleibt gleich!</li>
+          <li><strong>Ungleichnamige Brüche</strong>: Zuerst auf den <em>Hauptnenner</em> erweitern, dann Zähler verrechnen.</li>
+          <li><strong>Immer am Ende kürzen!</strong> Teile Zähler und Nenner durch denselben Teiler, bis nichts mehr geht.</li>
+        </ul>
+      </div>
+
+      <div class="cheat-section">
+        <h3>2. Dezimalzahlen runden</h3>
+        <ul>
+          <li>Schaue dir die Ziffer <strong>rechts</strong> neben der Rundungsstelle an.</li>
+          <li>Bei <strong>0, 1, 2, 3, 4</strong> wird <strong>abgerundet</strong> (Rundungsstelle bleibt gleich).</li>
+          <li>Bei <strong>5, 6, 7, 8, 9</strong> wird <strong>aufgerundet</strong> (Rundungsstelle +1).</li>
+          <li>Stellen: <strong>Einer</strong> (vor dem Komma), <strong>Zehntel</strong> (1. Stelle), <strong>Hundertstel</strong> (2. Stelle), <strong>Tausendstel</strong> (3. Stelle).</li>
+        </ul>
+      </div>
+
+      <div class="cheat-section">
+        <h3>3. Brüche in Dezimalzahlen umwandeln</h3>
+        <ul>
+          <li><strong>Trick 1 (Erweitern):</strong> Bringe den Nenner auf <strong>10, 100 oder 1000</strong>!<br>
+            Merke: 2·5 = 10 | 4·25 = 100 | 8·125 = 1000 | 20·5 = 100 | 50·2 = 100.</li>
+          <li><strong>Trick 2 (Dividieren):</strong> Der Bruchstrich bedeutet „geteilt durch“ → Zähler : Nenner.</li>
+          <li>Wichtige auswendig: <span class="frac sm"><span class="num">1</span><span class="den">2</span></span> = 0,5 | <span class="frac sm"><span class="num">1</span><span class="den">4</span></span> = 0,25 | <span class="frac sm"><span class="num">3</span><span class="den">4</span></span> = 0,75 | <span class="frac sm"><span class="num">1</span><span class="den">8</span></span> = 0,125.</li>
+        </ul>
+      </div>
+
+      <div class="cheat-section">
+        <h3>4. Tipps für Textaufgaben</h3>
+        <ul>
+          <li>Lies die Aufgabe zweimal und unterstreiche im Kopf alle <strong>Zahlen und Einheiten</strong> (€, kg, l, km).</li>
+          <li>Überlege: Muss ich zusammenrechnen (+), den Rest finden (−) oder umwandeln?</li>
+          <li>Achte bei <strong>Euro & Cent</strong> immer auf 2 Nachkommastellen (auf Hundertstel runden).</li>
+        </ul>
+      </div>
+
+      <div style="text-align:right; margin-top: 14px;">
+        <button class="btn btn-primary" onclick="closeCheatSheet()">Alles klar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: EIGENE BESTÄTIGUNG (KEIN alert/confirm)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="modal-confirm">
+    <div class="modal-box" style="max-width: 440px; text-align: center;">
+      <h2 id="confirm-title" style="margin-bottom: 10px;">Sicher?</h2>
+      <p id="confirm-text" style="color: var(--text-muted); margin-bottom: 22px;"></p>
+      <div class="action-row">
+        <button class="btn btn-secondary" onclick="closeConfirm()">Abbrechen</button>
+        <button class="btn btn-primary" id="confirm-ok-btn">Ja, weiter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       JAVASCRIPT LOGIK
+       ====================================================================== -->
+  <script>
+    /* ========================================================================
+       1. ZUSTAND & LOKALE SPEICHERUNG
+       ======================================================================== */
+    const STORAGE_KEY = 'matheTrainer6_nico_luca_v1';
+    let currentPlayer = 'Nico';
+    let playerStats = {
+      'Nico': { points: 0, solved: 0, streak: 0, bestStreak: 0 },
+      'Luca': { points: 0, solved: 0, streak: 0, bestStreak: 0 },
+      'Ohne Namen': { points: 0, solved: 0, streak: 0, bestStreak: 0 }
+    };
+
+    let currentMode = 'home'; // 'home' | 'fractions' | 'rounding' | 'convert' | 'word' | 'exam'
+    let sessionCount = 0;
+    let currentTask = null;
+    let taskLocked = false;
+    let lastWordIndices = [];
+
+    // Zustand für die Probeklassenarbeit
+    let examState = {
+      tasks: [],
+      answers: [],
+      currentIndex: 0,
+      seconds: 0,
+      timerId: null,
+      showTimer: true
+    };
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.playerStats) {
+            playerStats = Object.assign(playerStats, parsed.playerStats);
+          }
+          if (parsed.currentPlayer && playerStats[parsed.currentPlayer]) {
+            currentPlayer = parsed.currentPlayer;
+          }
+        }
+      } catch (e) {
+        // Fallback ohne LocalStorage
+      }
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentPlayer,
+          playerStats
+        }));
+      } catch (e) {
+        // Ignorieren falls Storage blockiert
+      }
+    }
+
+    function selectPlayer(name) {
+      currentPlayer = name;
+      saveStats();
+      updateHeaderUI();
+    }
+
+    function updateHeaderUI() {
+      document.querySelectorAll('.player-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.player === currentPlayer);
+      });
+      const st = playerStats[currentPlayer];
+      document.getElementById('stat-points').textContent = st.points;
+      document.getElementById('stat-streak').textContent = st.streak;
+
+      const welcome = document.getElementById('welcome-heading');
+      if (currentPlayer === 'Ohne Namen') {
+        welcome.textContent = 'Bereit für Mathe? 🚀';
+      } else {
+        welcome.textContent = `Hey ${currentPlayer}, bereit für Mathe? 🚀`;
+      }
+    }
+
+    /* ========================================================================
+       2. MATHE-HILFSFUNKTIONEN (DEUTSCHES KOMMA, BRÜCHE, RUNDEN)
+       ======================================================================== */
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function lcm(a, b) {
+      return Math.abs(a * b) / gcd(a, b);
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // Erzeugt einen optisch sauberen, übereinanderstehenden Bruch
+    function fracHTML(num, den, small = false) {
+      return `<span class="frac${small ? ' sm' : ''}"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+    }
+
+    // Formatiert eine Zahl mit deutschem Komma
+    function fmtDec(num, fixedDecimals = null) {
+      let str;
+      if (fixedDecimals !== null) {
+        str = Number(num).toFixed(fixedDecimals);
+      } else {
+        // Vermeidet Floating-Point-Artefakte wie 0.30000000000000004
+        str = String(Math.round(num * 1e8) / 1e8);
+      }
+      return str.replace('.', ',');
+    }
+
+    // Parst Benutzereingabe (akzeptiert Komma und Punkt)
+    function parseDecInput(raw) {
+      if (typeof raw !== 'string') return NaN;
+      const cleaned = raw.trim().replace(/\s+/g, '').replace(',', '.');
+      if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+      return parseFloat(cleaned);
+    }
+
+    /* ========================================================================
+       3. AUFGABEN-GENERATOREN (MODULE 1–4)
+       ======================================================================== */
+
+    // MODUL 1: Brüche addieren & subtrahieren
+    function generateFractionTask() {
+      // Realistische Nenner-Paare für 6. Klasse Gymnasium (Hauptnenner <= 36)
+      const sameDenom = Math.random() < 0.25;
+      let d1, d2;
+      if (sameDenom) {
+        d1 = pick([3, 4, 5, 6, 7, 8, 9, 10, 12, 15]);
+        d2 = d1;
+      } else {
+        const pairs = [
+          [2, 3], [2, 4], [2, 5], [2, 6], [2, 8], [3, 4], [3, 5], [3, 6], [3, 8], [3, 9], [3, 12],
+          [4, 5], [4, 6], [4, 8], [4, 10], [4, 12], [5, 6], [5, 10], [5, 15], [6, 8], [6, 9], [6, 12],
+          [8, 12], [8, 16], [9, 12], [10, 15], [12, 18], [12, 24]
+        ];
+        const pair = pick(pairs);
+        if (Math.random() < 0.5) { d1 = pair[0]; d2 = pair[1]; }
+        else { d1 = pair[1]; d2 = pair[0]; }
+      }
+
+      let n1 = randInt(1, d1 + Math.floor(d1 / 2));
+      let n2 = randInt(1, d2 + Math.floor(d2 / 2));
+
+      // Vorher kürzen, damit Aufgabenstellung sauber aussieht (außer bei gleichnamigen)
+      if (!sameDenom) {
+        const g1 = gcd(n1, d1); if (g1 > 1 && d1 / g1 > 1) { n1 /= g1; d1 /= g1; }
+        const g2 = gcd(n2, d2); if (g2 > 1 && d2 / g2 > 1) { n2 /= g2; d2 /= g2; }
+      }
+
+      const isAdd = Math.random() < 0.55;
+      const hn = lcm(d1, d2);
+      const f1 = hn / d1;
+      const f2 = hn / d2;
+      let en1 = n1 * f1;
+      let en2 = n2 * f2;
+
+      // Bei Subtraktion sicherstellen, dass Ergebnis >= 0
+      if (!isAdd && en1 < en2) {
+        [n1, n2] = [n2, n1];
+        [d1, d2] = [d2, d1];
+        [en1, en2] = [en2, en1];
+      }
+
+      const resNumRaw = isAdd ? (en1 + en2) : (en1 - en2);
+      const gRes = gcd(resNumRaw, hn);
+      const resNum = resNumRaw / gRes;
+      const resDen = resNum === 0 ? 1 : (hn / gRes);
+
+      const opSign = isAdd ? '+' : '−';
+      const promptHtml = `
+        <div>Berechne und <strong>kürze das Ergebnis vollständig</strong>:</div>
+        <div class="math-display">
+          ${fracHTML(n1, d1)} <span>${opSign}</span> ${fracHTML(n2, d2)} <span>=</span> <span>?</span>
+        </div>
+      `;
+
+      let hint = '';
+      if (d1 === d2) {
+        hint = `Die Nenner sind schon gleich (${d1}). Verrechne einfach die Zähler (${n1} ${opSign} ${n2}) und prüfe am Ende, ob du kürzen kannst.`;
+      } else {
+        hint = `Suche den gemeinsamen Hauptnenner von ${d1} und ${d2}. Tipp: Der kleinste Hauptnenner ist <strong>${hn}</strong>!`;
+      }
+
+      let solSteps = '';
+      if (d1 === d2) {
+        solSteps = `Gleicher Nenner ${d1}: ${fracHTML(n1, d1, true)} ${opSign} ${fracHTML(n2, d2, true)} = ${fracHTML(resNumRaw, hn, true)}`;
+      } else {
+        solSteps = `Hauptnenner ist <strong>${hn}</strong>:<br>
+          ${fracHTML(n1, d1, true)} ${opSign} ${fracHTML(n2, d2, true)} = ${fracHTML(en1, hn, true)} ${opSign} ${fracHTML(en2, hn, true)} = ${fracHTML(resNumRaw, hn, true)}`;
+      }
+      if (gRes > 1 && resNum !== 0) {
+        solSteps += ` <br>Kürzen mit ${gRes}: <strong>${resDen === 1 ? resNum : fracHTML(resNum, resDen, true)}</strong>`;
+      } else if (resNum === 0) {
+        solSteps += ` = <strong>0</strong>`;
+      }
+
+      return {
+        category: 'Brüche addieren & subtrahieren',
+        promptHtml,
+        answerType: 'fraction',
+        answer: { num: resNum, den: resDen },
+        hint,
+        solutionHtml: solSteps
+      };
+    }
+
+    // MODUL 2: Dezimalzahlen runden
+    function generateRoundingTask() {
+      const places = [
+        { name: 'Einer (ganze Zahl)', d: 0 },
+        { name: 'Zehntel (1. Nachkommastelle)', d: 1 },
+        { name: 'Hundertstel (2. Nachkommastelle)', d: 2 },
+        { name: 'Tausendstel (3. Nachkommastelle)', d: 3 }
+      ];
+      const target = pick(places);
+
+      // 30% Chance auf kniffligen Übertrag über die 9 (z. B. 2,996 auf Hundertstel)
+      const tricky = Math.random() < 0.30;
+      let rawNum;
+      let origDecimals;
+
+      if (tricky) {
+        const whole = randInt(1, 14);
+        origDecimals = target.d + randInt(1, 2);
+        const nines = '9'.repeat(Math.max(1, target.d));
+        const tailDigit = randInt(5, 9);
+        const extra = origDecimals > target.d + 1 ? String(randInt(1, 9)) : '';
+        if (target.d === 0) {
+          rawNum = parseFloat(`${whole}.${tailDigit}${extra}`);
+        } else {
+          rawNum = parseFloat(`${whole}.${nines}${tailDigit}${extra}`);
+        }
+      } else {
+        origDecimals = target.d + randInt(1, 2);
+        const factor = Math.pow(10, origDecimals);
+        rawNum = randInt(1, 45 * factor) / factor;
+        // Sicherstellen, dass die letzte Ziffer nicht 0 ist
+        if (Math.round(rawNum * factor) % 10 === 0) {
+          rawNum += randInt(1, 9) / factor;
+        }
+      }
+
+      const factorRound = Math.pow(10, target.d);
+      const rounded = Math.round((rawNum + Number.EPSILON) * factorRound) / factorRound;
+      const origStr = fmtDec(rawNum, origDecimals);
+      const expectedStr = fmtDec(rounded, target.d);
+
+      // Entscheider-Ziffer ermitteln
+      const decPart = origStr.split(',')[1] || '';
+      const decideDigit = parseInt(decPart[target.d] || '0', 10);
+      const actionText = decideDigit >= 5 ? 'aufgerundet' : 'abgerundet';
+
+      const promptHtml = `
+        <div>Runde die Dezimalzahl auf <strong>${target.name}</strong>:</div>
+        <div class="math-display">${origStr}</div>
+      `;
+
+      const hint = `Schaue dir die Ziffer direkt rechts neben der Rundungsstelle an (das ist die <strong>${decideDigit}</strong>). Bei 0–4 abrunden, bei 5–9 aufrunden!`;
+
+      const solutionHtml = `
+        Die Ziffer rechts neben der Rundungsstelle ist <strong>${decideDigit}</strong> → es wird <strong>${actionText}</strong>.<br>
+        Ergebnis: <strong>${expectedStr}</strong>${target.d > 0 && expectedStr.endsWith('0') ? ` (mathematisch auch gleichwertig zu ${fmtDec(rounded)})` : ''}.
+      `;
+
+      return {
+        category: 'Dezimalzahlen runden',
+        promptHtml,
+        answerType: 'decimal',
+        answer: rounded,
+        expectedDecimals: target.d,
+        expectedStr,
+        unit: '',
+        hint,
+        solutionHtml
+      };
+    }
+
+    // MODUL 3: Brüche in Dezimalzahlen umwandeln
+    function generateConvertTask() {
+      const denoms = [
+        { d: 2, mul: 5, target: 10 },
+        { d: 4, mul: 25, target: 100 },
+        { d: 5, mul: 2, target: 10 },
+        { d: 8, mul: 125, target: 1000 },
+        { d: 10, mul: 1, target: 10 },
+        { d: 20, mul: 5, target: 100 },
+        { d: 25, mul: 4, target: 100 },
+        { d: 40, mul: 25, target: 1000 },
+        { d: 50, mul: 2, target: 100 },
+        { d: 100, mul: 1, target: 100 },
+        { d: 125, mul: 8, target: 1000 }
+      ];
+      const chosen = pick(denoms);
+      const d = chosen.d;
+
+      // Auch unechte Brüche zulassen (ca. 35%)
+      const maxN = Math.random() < 0.35 ? Math.min(d * 2 + 3, d + 12) : d - 1;
+      let n = randInt(1, Math.max(1, maxN));
+      // Keine ganzen Zahlen erzeugen
+      if (n % d === 0) n += 1;
+
+      const decVal = n / d;
+      const decStr = fmtDec(decVal);
+
+      const promptHtml = `
+        <div>Wandle den Bruch in eine <strong>Dezimalzahl</strong> um:</div>
+        <div class="math-display">${fracHTML(n, d)} <span>=</span> <span>?</span></div>
+      `;
+
+      let hint = '';
+      let sol = '';
+      if (chosen.mul === 1) {
+        hint = `Im Nenner steht schon ${d}! Verschiebe das Komma einfach um ${d === 10 ? 1 : 2} Stelle(n) nach links.`;
+        sol = `${fracHTML(n, d, true)} = <strong>${decStr}</strong>`;
+      } else {
+        hint = `Erweitere den Bruch mit <strong>${chosen.mul}</strong>, damit im Nenner <strong>${chosen.target}</strong> steht (oder rechne ${n} : ${d}).`;
+        sol = `Erweitern mit ${chosen.mul}: ${fracHTML(n, d, true)} = ${fracHTML(n * chosen.mul, chosen.target, true)} = <strong>${decStr}</strong>`;
+      }
+
+      return {
+        category: 'Brüche in Dezimalzahlen',
+        promptHtml,
+        answerType: 'decimal',
+        answer: decVal,
+        expectedDecimals: null,
+        expectedStr: decStr,
+        unit: '',
+        hint,
+        solutionHtml: sol
+      };
+    }
+
+    // MODUL 4: 18 alltagsnahe Textaufgaben für 11-Jährige
+    const WORD_PROBLEMS = [
+      {
+        text: `Beim Fußballtraining trinkt Nico in der ersten Halbzeit ${fracHTML(3, 8, true)} Liter Wasser und in der zweiten Halbzeit ${fracHTML(1, 4, true)} Liter. Wie viel Liter hat er insgesamt getrunken? (Gib das Ergebnis als gekürzten Bruch an.)`,
+        answerType: 'fraction', answer: { num: 5, den: 8 }, unit: 'l',
+        hint: 'Addiere 3/8 und 1/4. Bringe 1/4 zuerst auf Achtel!',
+        solutionHtml: `${fracHTML(3, 8, true)} + ${fracHTML(1, 4, true)} = ${fracHTML(3, 8, true)} + ${fracHTML(2, 8, true)} = <strong>${fracHTML(5, 8, true)} Liter</strong>.`
+      },
+      {
+        text: `Luca kauft im Sportgeschäft ein Paar Fußballstutzen für 8,95 € und ein Schweißband für 3,49 €. Er zahlt mit einem 20-€-Schein. Wie viel Euro bekommt er zurück? (Gib das Ergebnis als Dezimalzahl an.)`,
+        answerType: 'decimal', answer: 7.56, expectedDecimals: 2, unit: '€',
+        hint: 'Addiere zuerst 8,95 € und 3,49 € und ziehe das Ergebnis von 20 € ab.',
+        solutionHtml: `8,95 € + 3,49 € = 12,44 €.<br>20,00 € − 12,44 € = <strong>7,56 €</strong>.`
+      },
+      {
+        text: `Auf einer Geburtstagsfeier essen Nico und seine Freunde ${fracHTML(3, 4, true)} von einer Pizza Margherita und ${fracHTML(5, 8, true)} von einer Pizza Salami. Wie viele Pizzen wurden insgesamt gegessen? (Gib das Ergebnis als Dezimalzahl an.)`,
+        answerType: 'decimal', answer: 1.375, expectedDecimals: null, unit: 'Pizzen',
+        hint: 'Wandle beide Brüche in Dezimalzahlen um (3/4 = 0,75 und 5/8 = 0,625) und addiere sie.',
+        solutionHtml: `${fracHTML(3, 4, true)} = 0,75 und ${fracHTML(5, 8, true)} = 0,625.<br>0,75 + 0,625 = <strong>1,375 Pizzen</strong>.`
+      },
+      {
+        text: `Für einen Schokoladenkuchen braucht man ${fracHTML(3, 5, true)} kg Mehl. In der Packung sind aber nur noch ${fracHTML(1, 4, true)} kg. Wie viel Kilogramm Mehl fehlen noch? (Gib das Ergebnis als gekürzten Bruch an.)`,
+        answerType: 'fraction', answer: { num: 7, den: 20 }, unit: 'kg',
+        hint: 'Rechne 3/5 − 1/4. Der Hauptnenner von 5 und 4 ist 20.',
+        solutionHtml: `${fracHTML(3, 5, true)} − ${fracHTML(1, 4, true)} = ${fracHTML(12, 20, true)} − ${fracHTML(5, 20, true)} = <strong>${fracHTML(7, 20, true)} kg</strong>.`
+      },
+      {
+        text: `Beim Fahrradfahren legt Luca am Samstag 14,685 km zurück. Für sein Fahrtenbuch soll er die Strecke auf <strong>Zehntel</strong> (1 Nachkommastelle) runden. Welchen Wert trägt er ein?`,
+        answerType: 'decimal', answer: 14.7, expectedDecimals: 1, unit: 'km',
+        hint: 'Schau auf die 2. Nachkommastelle (die 8). Ab 5 wird aufgerundet!',
+        solutionHtml: `Die Hundertstelziffer ist 8 → aufrunden auf Zehntel: <strong>14,7 km</strong>.`
+      },
+      {
+        text: `Nico mischt sich eine Apfelschorle aus ${fracHTML(2, 5, true)} Liter Apfelsaft und ${fracHTML(3, 10, true)} Liter Sprudel. Wie viel Liter Schorle sind das als <strong>Dezimalzahl</strong>?`,
+        answerType: 'decimal', answer: 0.7, expectedDecimals: null, unit: 'l',
+        hint: 'Erweitere 2/5 auf Zehntel (4/10), addiere 3/10 und schreibe als Dezimalzahl.',
+        solutionHtml: `${fracHTML(2, 5, true)} + ${fracHTML(3, 10, true)} = ${fracHTML(4, 10, true)} + ${fracHTML(3, 10, true)} = ${fracHTML(7, 10, true)} = <strong>0,7 Liter</strong>.`
+      },
+      {
+        text: `Eine 2-Liter-Flasche Eistee ist noch voll. Nico gießt ${fracHTML(3, 4, true)} Liter in Gläser. Wie viel Liter bleiben in der Flasche? (Gib das Ergebnis als Dezimalzahl an.)`,
+        answerType: 'decimal', answer: 1.25, expectedDecimals: null, unit: 'l',
+        hint: '3/4 Liter sind 0,75 Liter. Ziehe das von 2 Litern ab.',
+        solutionHtml: `2 − ${fracHTML(3, 4, true)} = 2 − 0,75 = <strong>1,25 Liter</strong>.`
+      },
+      {
+        text: `Beim Weitsprung im Sportunterricht springt Luca 3,846 m weit. Die Lehrerin rundet das Ergebnis auf <strong>Hundertstel</strong> (Zentimeter genau). Was steht auf der Urkunde?`,
+        answerType: 'decimal', answer: 3.85, expectedDecimals: 2, unit: 'm',
+        hint: 'Schau auf die 3. Nachkommastelle (die 6).',
+        solutionHtml: `Die Tausendstelziffer ist 6 → aufrunden: <strong>3,85 m</strong>.`
+      },
+      {
+        text: `Im Supermarkt kosten 3 Äpfel zusammen 1,497 € (auf der Waage angezeigt). An der Kasse wird auf ganze Cent (<strong>Hundertstel</strong>) gerundet. Wie viel Euro muss man bezahlen?`,
+        answerType: 'decimal', answer: 1.50, expectedDecimals: 2, unit: '€',
+        hint: 'Achtung Übertrag! Die 7 rundet die 9 auf 10 auf.',
+        solutionHtml: `1,497 € auf Hundertstel gerundet (7 → aufrunden, 49 wird zu 50) = <strong>1,50 €</strong>.`
+      },
+      {
+        text: `Von einer Tafel Schokolade isst Luca ${fracHTML(1, 3, true)} und Nico isst ${fracHTML(1, 6, true)}. Welcher Bruchteil der Tafel ist noch übrig? (Als gekürzter Bruch!)`,
+        answerType: 'fraction', answer: { num: 1, den: 2 }, unit: 'Tafel',
+        hint: 'Addiere zuerst 1/3 + 1/6 und ziehe die Summe von 1 ganzen Tafel ab.',
+        solutionHtml: `Gegessen: ${fracHTML(1, 3, true)} + ${fracHTML(1, 6, true)} = ${fracHTML(2, 6, true)} + ${fracHTML(1, 6, true)} = ${fracHTML(3, 6, true)} = ${fracHTML(1, 2, true)}.<br>Übrig: 1 − ${fracHTML(1, 2, true)} = <strong>${fracHTML(1, 2, true)}</strong>.`
+      },
+      {
+        text: `Ein Fahrradreifen verliert Luft. Nach dem Aufpumpen zeigt das Messgerät ${fracHTML(7, 2, true)} bar an. Wie viel bar sind das als <strong>Dezimalzahl</strong>?`,
+        answerType: 'decimal', answer: 3.5, expectedDecimals: null, unit: 'bar',
+        hint: 'Rechne 7 : 2 oder erweitere mit 5 auf Zehntel.',
+        solutionHtml: `${fracHTML(7, 2, true)} = ${fracHTML(35, 10, true)} = <strong>3,5 bar</strong>.`
+      },
+      {
+        text: `Beim Backen wiegt Nico ${fracHTML(1, 8, true)} kg Butter und ${fracHTML(3, 8, true)} kg Zucker ab. Wie viel Kilogramm sind das zusammen als <strong>Dezimalzahl</strong>?`,
+        answerType: 'decimal', answer: 0.5, expectedDecimals: null, unit: 'kg',
+        hint: 'Addiere 1/8 + 3/8 = 4/8 und kürze den Bruch!',
+        solutionHtml: `${fracHTML(1, 8, true)} + ${fracHTML(3, 8, true)} = ${fracHTML(4, 8, true)} = ${fracHTML(1, 2, true)} = <strong>0,5 kg</strong>.`
+      },
+      {
+        text: `Die Strecke zum Fußballplatz ist ${fracHTML(9, 4, true)} km lang. Wie viel Kilometer sind das als <strong>Dezimalzahl</strong>?`,
+        answerType: 'decimal', answer: 2.25, expectedDecimals: null, unit: 'km',
+        hint: 'Erweitere mit 25 auf Hundertstel (oder teile 9 durch 4).',
+        solutionHtml: `${fracHTML(9, 4, true)} = ${fracHTML(225, 100, true)} = <strong>2,25 km</strong>.`
+      },
+      {
+        text: `In einer Obstschale liegen ${fracHTML(2, 3, true)} kg Äpfel und ${fracHTML(1, 4, true)} kg Birnen. Wie viel Kilogramm Obst liegen insgesamt in der Schale? (Als gekürzter Bruch!)`,
+        answerType: 'fraction', answer: { num: 11, den: 12 }, unit: 'kg',
+        hint: 'Der Hauptnenner von 3 und 4 ist 12.',
+        solutionHtml: `${fracHTML(2, 3, true)} + ${fracHTML(1, 4, true)} = ${fracHTML(8, 12, true)} + ${fracHTML(3, 12, true)} = <strong>${fracHTML(11, 12, true)} kg</strong>.`
+      },
+      {
+        text: `Ein Videospiel-Download ist 4,996 GB groß. Der Fortschrittsbalken rundet die Zahl auf <strong>Einer</strong> (ganze GB). Welche Zahl zeigt er an?`,
+        answerType: 'decimal', answer: 5, expectedDecimals: 0, unit: 'GB',
+        hint: 'Schaue auf die erste Nachkommastelle (9).',
+        solutionHtml: `Die Zehntelziffer ist 9 → aufrunden auf Einer: <strong>5 GB</strong>.`
+      },
+      {
+        text: `Für ein Smoothie-Rezept mischt Luca ${fracHTML(3, 20, true)} l Orangensaft und ${fracHTML(1, 5, true)} l Mangosaft. Wie viel Liter sind das insgesamt als <strong>Dezimalzahl</strong>?`,
+        answerType: 'decimal', answer: 0.35, expectedDecimals: null, unit: 'l',
+        hint: 'Wandle beide in Hundertstel um: 3/20 = 15/100 und 1/5 = 20/100.',
+        solutionHtml: `${fracHTML(3, 20, true)} = 0,15 und ${fracHTML(1, 5, true)} = 0,20.<br>0,15 + 0,20 = <strong>0,35 Liter</strong>.`
+      },
+      {
+        text: `Ein Holzbrett ist ${fracHTML(5, 6, true)} m lang. Nico sägt ${fracHTML(1, 4, true)} m davon ab. Wie lang ist das restliche Brett? (Als gekürzter Bruch!)`,
+        answerType: 'fraction', answer: { num: 7, den: 12 }, unit: 'm',
+        hint: 'Rechne 5/6 − 1/4. Der Hauptnenner von 6 und 4 ist 12.',
+        solutionHtml: `${fracHTML(5, 6, true)} − ${fracHTML(1, 4, true)} = ${fracHTML(10, 12, true)} − ${fracHTML(3, 12, true)} = <strong>${fracHTML(7, 12, true)} m</strong>.`
+      },
+      {
+        text: `Beim 50-Meter-Sprint läuft Nico in 7,844 Sekunden ins Ziel. Runde seine Zeit auf <strong>Hundertstel</strong>!`,
+        answerType: 'decimal', answer: 7.84, expectedDecimals: 2, unit: 's',
+        hint: 'Die 3. Nachkommastelle ist 4 → abrunden!',
+        solutionHtml: `Die Tausendstelziffer ist 4 → abrunden auf Hundertstel: <strong>7,84 s</strong>.`
+      }
+    ];
+
+    function generateWordTask() {
+      // Vermeide direkte Wiederholungen
+      let available = WORD_PROBLEMS.map((_, i) => i).filter(i => !lastWordIndices.includes(i));
+      if (available.length === 0) {
+        lastWordIndices = [];
+        available = WORD_PROBLEMS.map((_, i) => i);
+      }
+      const idx = pick(available);
+      lastWordIndices.push(idx);
+      if (lastWordIndices.length > 8) lastWordIndices.shift();
+
+      const wp = WORD_PROBLEMS[idx];
+      return {
+        category: 'Textaufgabe',
+        promptHtml: `<div>${wp.text}</div>`,
+        answerType: wp.answerType,
+        answer: wp.answer,
+        expectedDecimals: wp.expectedDecimals ?? null,
+        expectedStr: wp.answerType === 'decimal' ? fmtDec(wp.answer, wp.expectedDecimals) : '',
+        unit: wp.unit || '',
+        hint: wp.hint,
+        solutionHtml: wp.solutionHtml
+      };
+    }
+
+    /* ========================================================================
+       4. ANWORT-PRÜFUNG (FÜR TRAINING & PROBEKLASSENARBEIT)
+       ======================================================================== */
+    function evaluateAnswer(task, userInput) {
+      if (task.answerType === 'fraction') {
+        const rawNum = (userInput.num ?? '').trim();
+        const rawDen = (userInput.den ?? '').trim();
+        if (rawNum === '') return { status: 'empty' };
+
+        const uNum = parseInt(rawNum, 10);
+        // Falls Nenner leer ist, als ganze Zahl (Nenner = 1) interpretieren
+        const uDen = rawDen === '' ? 1 : parseInt(rawDen, 10);
+
+        if (isNaN(uNum) || isNaN(uDen) || uDen === 0) {
+          return { status: 'invalid', message: 'Bitte gib gültige ganze Zahlen ein (Nenner darf nicht 0 sein).' };
+        }
+
+        const targetNum = task.answer.num;
+        const targetDen = task.answer.den;
+
+        // Mathematisch gleichwertig?
+        if (uNum * targetDen === targetNum * uDen) {
+          // Vollständig gekürzt? (Bei 0 ist 0/1 oder 0 ok)
+          if (targetNum === 0) {
+            return { status: 'correct' };
+          }
+          if (Math.abs(uNum) === targetNum && Math.abs(uDen) === targetDen && uNum * uDen >= 0) {
+            return { status: 'correct' };
+          } else {
+            return {
+              status: 'unreduced',
+              message: `Der Wert ist richtig, aber du kannst noch kürzen! Versuche es nochmal.`
+            };
+          }
+        }
+        return { status: 'wrong' };
+      } else {
+        // Dezimalzahl
+        const raw = (userInput.dec ?? '').trim();
+        if (raw === '') return { status: 'empty' };
+        const val = parseDecInput(raw);
+        if (isNaN(val)) {
+          return { status: 'invalid', message: 'Bitte gib eine gültige Dezimalzahl ein (z. B. 3,25).' };
+        }
+
+        if (Math.abs(val - task.answer) < 1e-6) {
+          // Prüfe freundlichen Hinweis bei fehlenden Nachkommastellen-Nullen (Runden)
+          let note = '';
+          if (task.expectedDecimals !== null && task.expectedDecimals > 0) {
+            const normalized = raw.replace('.', ',');
+            const parts = normalized.split(',');
+            const enteredDecimals = parts[1] ? parts[1].length : 0;
+            if (enteredDecimals < task.expectedDecimals) {
+              note = `Tipp für die Klassenarbeit: Wenn auf ${task.expectedDecimals} Nachkommastellen gerundet werden soll, schreibt man am besten <strong>${task.expectedStr}</strong>.`;
+            }
+          }
+          return { status: 'correct', note };
+        }
+        return { status: 'wrong' };
+      }
+    }
+
+    /* ========================================================================
+       5. EINGABEFELDER RENDERN
+       ======================================================================== */
+    function renderInputsHTML(task, prefix, savedVal = null) {
+      if (task.answerType === 'fraction') {
+        const nVal = savedVal ? (savedVal.num || '') : '';
+        const dVal = savedVal ? (savedVal.den || '') : '';
+        return `
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="frac-input-group">
+              <input type="text" inputmode="numeric" id="${prefix}-num" class="math-input" placeholder="Zähler" value="${nVal}" autocomplete="off">
+              <div class="frac-line"></div>
+              <input type="text" inputmode="numeric" id="${prefix}-den" class="math-input" placeholder="Nenner" value="${dVal}" autocomplete="off">
+            </div>
+            ${task.unit ? `<span class="unit-label">${task.unit}</span>` : ''}
+          </div>
+          <div class="input-hint-small">Falls das Ergebnis eine ganze Zahl ist, kannst du den Nenner frei lassen oder 1 eintragen.</div>
+        `;
+      } else {
+        const decVal = savedVal ? (savedVal.dec || '') : '';
+        return `
+          <div class="decimal-input-wrap">
+            <input type="text" inputmode="decimal" id="${prefix}-dec" class="math-input" placeholder="z. B. 2,5" value="${decVal}" autocomplete="off">
+            ${task.unit ? `<span class="unit-label">${task.unit}</span>` : ''}
+          </div>
+          <div class="input-hint-small">Du kannst Komma (,) oder Punkt (.) eingeben.</div>
+        `;
+      }
+    }
+
+    function readInputs(task, prefix) {
+      if (task.answerType === 'fraction') {
+        return {
+          num: document.getElementById(`${prefix}-num`)?.value || '',
+          den: document.getElementById(`${prefix}-den`)?.value || ''
+        };
+      } else {
+        return {
+          dec: document.getElementById(`${prefix}-dec`)?.value || ''
+        };
+      }
+    }
+
+    /* ========================================================================
+       6. NAVIGATION & TRAININGSMODUS
+       ======================================================================== */
+    function showView(viewId) {
+      ['view-home', 'view-training', 'view-exam', 'view-exam-result'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function goHome() {
+      stopExamTimer();
+      currentMode = 'home';
+      showView('view-home');
+      updateHeaderUI();
+    }
+
+    function startTraining(mode) {
+      currentMode = mode;
+      sessionCount = 0;
+      const titles = {
+        fractions: '¾ Brüche addieren & subtrahieren',
+        rounding: '≈ Dezimalzahlen runden',
+        convert: '⇄ Brüche in Dezimalzahlen',
+        word: '⚽ Textaufgaben-Mix'
+      };
+      document.getElementById('training-title').textContent = titles[mode];
+      showView('view-training');
+      nextTrainingTask();
+    }
+
+    function nextTrainingTask() {
+      sessionCount++;
+      taskLocked = false;
+
+      if (currentMode === 'fractions') currentTask = generateFractionTask();
+      else if (currentMode === 'rounding') currentTask = generateRoundingTask();
+      else if (currentMode === 'convert') currentTask = generateConvertTask();
+      else if (currentMode === 'word') currentTask = generateWordTask();
+
+      document.getElementById('training-counter').textContent = `Aufgabe ${sessionCount}`;
+      const progressPct = Math.min(100, ((sessionCount - 1) % 10) * 10);
+      document.getElementById('training-progress').style.width = `${progressPct}%`;
+
+      document.getElementById('training-prompt').innerHTML = currentTask.promptHtml;
+      document.getElementById('training-inputs').innerHTML = renderInputsHTML(currentTask, 'train');
+
+      document.getElementById('training-hint-box').classList.add('hidden');
+      document.getElementById('training-feedback-box').classList.add('hidden');
+      document.getElementById('btn-check').classList.remove('hidden');
+      document.getElementById('btn-hint').classList.remove('hidden');
+      document.getElementById('btn-next').classList.add('hidden');
+
+      // Fokus auf erstes Eingabefeld + Enter-Taste binden
+      const firstInput = document.querySelector('#training-inputs input');
+      if (firstInput) firstInput.focus();
+      document.querySelectorAll('#training-inputs input').forEach(inp => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            if (taskLocked) nextTrainingTask();
+            else checkTrainingAnswer();
+          }
+        });
+      });
+    }
+
+    function showHint() {
+      const box = document.getElementById('training-hint-box');
+      box.innerHTML = `<div class="feedback-title">💡 Tipp</div><div>${currentTask.hint}</div>`;
+      box.classList.remove('hidden');
+    }
+
+    function checkTrainingAnswer() {
+      if (taskLocked) return;
+      const userInput = readInputs(currentTask, 'train');
+      const res = evaluateAnswer(currentTask, userInput);
+      const fb = document.getElementById('training-feedback-box');
+
+      if (res.status === 'empty' || res.status === 'invalid') {
+        fb.className = 'feedback-box warning';
+        fb.innerHTML = `<div class="feedback-title">⚠️ Hinweis</div><div>${res.message || 'Bitte gib zuerst eine Antwort ein.'}</div>`;
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      if (res.status === 'unreduced') {
+        fb.className = 'feedback-box warning';
+        fb.innerHTML = `
+          <div class="feedback-title">👏 Fast perfekt!</div>
+          <div>${res.message}</div>
+        `;
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      // Aufgabe ist abgeschlossen (richtig oder falsch)
+      taskLocked = true;
+      const st = playerStats[currentPlayer];
+
+      if (res.status === 'correct') {
+        st.points += 10;
+        st.solved += 1;
+        st.streak += 1;
+        if (st.streak > st.bestStreak) st.bestStreak = st.streak;
+        saveStats();
+        updateHeaderUI();
+
+        const streakMsg = st.streak >= 3 ? `🔥 ${st.streak} in Folge richtig!` : '';
+        document.getElementById('training-streak-msg').textContent = streakMsg;
+
+        if (st.streak > 0 && st.streak % 5 === 0) {
+          launchConfetti();
+        }
+
+        fb.className = 'feedback-box success';
+        fb.innerHTML = `
+          <div class="feedback-title">🎉 Richtig! (+10 ⭐)</div>
+          ${res.note ? `<div style="margin-bottom:8px;">${res.note}</div>` : ''}
+          <div class="solution-steps"><strong>Rechenweg:</strong><br>${currentTask.solutionHtml}</div>
+        `;
+      } else {
+        st.streak = 0;
+        saveStats();
+        updateHeaderUI();
+        document.getElementById('training-streak-msg').textContent = '';
+
+        fb.className = 'feedback-box error';
+        fb.innerHTML = `
+          <div class="feedback-title">❌ Noch nicht ganz richtig</div>
+          <div class="solution-steps"><strong>Lösungsweg:</strong><br>${currentTask.solutionHtml}</div>
+        `;
+      }
+
+      fb.classList.remove('hidden');
+      document.getElementById('btn-check').classList.add('hidden');
+      document.getElementById('btn-hint').classList.add('hidden');
+      document.getElementById('btn-next').classList.remove('hidden');
+      document.getElementById('btn-next').focus();
+    }
+
+    /* ========================================================================
+       7. PROBEKLASSENARBEIT (10 AUFGABEN + NOTE 1–6)
+       ======================================================================== */
+    function startExam() {
+      currentMode = 'exam';
+      stopExamTimer();
+
+      // 3x Brüche, 2x Runden, 2x Umwandeln, 3x Textaufgaben
+      const tasks = [
+        generateFractionTask(),
+        generateFractionTask(),
+        generateFractionTask(),
+        generateRoundingTask(),
+        generateRoundingTask(),
+        generateConvertTask(),
+        generateConvertTask(),
+        generateWordTask(),
+        generateWordTask(),
+        generateWordTask()
+      ];
+
+      examState = {
+        tasks,
+        answers: tasks.map(() => ({ num: '', den: '', dec: '' })),
+        currentIndex: 0,
+        seconds: 0,
+        timerId: null,
+        showTimer: true
+      };
+
+      showView('view-exam');
+      startExamTimer();
+      renderExamQuestion();
+    }
+
+    function startExamTimer() {
+      examState.timerId = setInterval(() => {
+        examState.seconds++;
+        updateTimerDisplay();
+      }, 1000);
+      updateTimerDisplay();
+    }
+
+    function stopExamTimer() {
+      if (examState.timerId) {
+        clearInterval(examState.timerId);
+        examState.timerId = null;
+      }
+    }
+
+    function toggleExamTimer() {
+      examState.showTimer = !examState.showTimer;
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('exam-timer-text');
+      if (!examState.showTimer) {
+        el.textContent = 'Ausgeblendet';
+        return;
+      }
+      const m = String(Math.floor(examState.seconds / 60)).padStart(2, '0');
+      const s = String(examState.seconds % 60).padStart(2, '0');
+      el.textContent = `${m}:${s}`;
+    }
+
+    function saveCurrentExamAnswer() {
+      const idx = examState.currentIndex;
+      const task = examState.tasks[idx];
+      if (!task) return;
+      examState.answers[idx] = readInputs(task, 'exam');
+    }
+
+    function renderExamQuestion() {
+      const idx = examState.currentIndex;
+      const task = examState.tasks[idx];
+
+      // Navigations-Buttons
+      const navEl = document.getElementById('exam-nav');
+      navEl.innerHTML = examState.tasks.map((t, i) => {
+        const a = examState.answers[i];
+        const hasVal = t.answerType === 'fraction' ? (a.num && a.num.trim() !== '') : (a.dec && a.dec.trim() !== '');
+        return `<button class="exam-q-btn ${i === idx ? 'current' : ''} ${hasVal ? 'answered' : ''}" onclick="jumpExam(${i})">${i + 1}</button>`;
+      }).join('');
+
+      document.getElementById('exam-q-label').textContent = `Aufgabe ${idx + 1} von 10`;
+      document.getElementById('exam-q-category').textContent = task.category;
+      document.getElementById('exam-prompt').innerHTML = task.promptHtml;
+      document.getElementById('exam-inputs').innerHTML = renderInputsHTML(task, 'exam', examState.answers[idx]);
+
+      document.getElementById('exam-prev-btn').disabled = idx === 0;
+      document.getElementById('exam-next-btn').textContent = idx === 9 ? 'Fertig & Abgeben ✓' : 'Nächste →';
+
+      const firstInput = document.querySelector('#exam-inputs input');
+      if (firstInput) firstInput.focus();
+      document.querySelectorAll('#exam-inputs input').forEach(inp => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') examNav(1);
+        });
+      });
+    }
+
+    function jumpExam(targetIdx) {
+      saveCurrentExamAnswer();
+      examState.currentIndex = targetIdx;
+      renderExamQuestion();
+    }
+
+    function examNav(delta) {
+      saveCurrentExamAnswer();
+      const next = examState.currentIndex + delta;
+      if (next < 0) return;
+      if (next >= examState.tasks.length) {
+        confirmSubmitExam();
+        return;
+      }
+      examState.currentIndex = next;
+      renderExamQuestion();
+    }
+
+    function confirmLeaveExam() {
+      openConfirm(
+        'Probeklassenarbeit abbrechen?',
+        'Dein aktueller Fortschritt in dieser Probeklassenarbeit geht verloren.',
+        () => goHome()
+      );
+    }
+
+    function confirmSubmitExam() {
+      saveCurrentExamAnswer();
+      const unanswered = examState.tasks.filter((t, i) => {
+        const a = examState.answers[i];
+        return t.answerType === 'fraction' ? !(a.num && a.num.trim() !== '') : !(a.dec && a.dec.trim() !== '');
+      }).length;
+
+      const msg = unanswered > 0
+        ? `Du hast noch ${unanswered} Aufgabe(n) nicht ausgefüllt. Möchtest du trotzdem abgeben?`
+        : 'Du hast alle 10 Aufgaben bearbeitet. Jetzt abgeben und Note berechnen?';
+
+      openConfirm('Klassenarbeit abgeben?', msg, finishExam);
+    }
+
+    function finishExam() {
+      stopExamTimer();
+      let score = 0;
+      const reviewHtml = examState.tasks.map((task, i) => {
+        const ans = examState.answers[i];
+        const res = evaluateAnswer(task, ans);
+
+        let pts = 0;
+        let cls = 'fail';
+        let badge = '❌ 0 / 1 Punkt';
+
+        if (res.status === 'correct') {
+          pts = 1;
+          cls = 'ok';
+          badge = '✅ 1 / 1 Punkt';
+        } else if (res.status === 'unreduced') {
+          pts = 0.5;
+          cls = 'partial';
+          badge = '⚠️ 0,5 / 1 Punkt (nicht gekürzt)';
+        }
+        score += pts;
+
+        let userDisplay = '<em>Keine Eingabe</em>';
+        if (task.answerType === 'fraction' && ans.num && ans.num.trim() !== '') {
+          userDisplay = ans.den && ans.den.trim() !== ''
+            ? fracHTML(ans.num.trim(), ans.den.trim(), true)
+            : `<strong>${ans.num.trim()}</strong>`;
+        } else if (task.answerType === 'decimal' && ans.dec && ans.dec.trim() !== '') {
+          userDisplay = `<strong>${ans.dec.trim().replace('.', ',')} ${task.unit}</strong>`;
+        }
+
+        return `
+          <div class="review-item ${cls}">
+            <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:8px;">
+              <span>Aufgabe ${i + 1} (${task.category})</span>
+              <span>${badge}</span>
+            </div>
+            <div style="margin-bottom:8px; font-size:0.95rem;">${task.promptHtml}</div>
+            <div style="font-size:0.92rem; margin-bottom:6px;">Deine Antwort: ${userDisplay}</div>
+            <div class="solution-steps"><strong>Lösungsweg:</strong><br>${task.solutionHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const pct = Math.round((score / 10) * 100);
+      let grade = 6;
+      let gradeColor = '#ef4444';
+      let headline = 'Übung macht den Meister!';
+
+      if (pct >= 90) { grade = 1; gradeColor = '#10b981'; headline = 'Herausragend! Du bist topfit für Freitag! 🏆'; }
+      else if (pct >= 78) { grade = 2; gradeColor = '#22c55e'; headline = 'Sehr gut gemacht! Starke Leistung! 🌟'; }
+      else if (pct >= 63) { grade = 3; gradeColor = '#eab308'; headline = 'Gute Arbeit! Noch ein paar Kleinigkeiten üben. 👍'; }
+      else if (pct >= 48) { grade = 4; gradeColor = '#f97316'; headline = 'Bestanden! Schau dir die Fehler unten in Ruhe an. 💪'; }
+      else if (pct >= 25) { grade = 5; gradeColor = '#ef4444'; headline = 'Das klappt noch besser – nutze den Spickzettel! 📖'; }
+
+      // Bonuspunkte gutschreiben
+      const bonus = Math.round(score * 10);
+      playerStats[currentPlayer].points += bonus;
+      playerStats[currentPlayer].solved += Math.floor(score);
+      saveStats();
+      updateHeaderUI();
+
+      const circle = document.getElementById('result-grade-circle');
+      circle.textContent = grade;
+      circle.style.background = gradeColor;
+
+      const mins = Math.floor(examState.seconds / 60);
+      const secs = examState.seconds % 60;
+      document.getElementById('result-headline').textContent = headline;
+      document.getElementById('result-summary').textContent =
+        `${fmtDec(score)} von 10 Punkten (${pct} %) • Zeit: ${mins} Min. ${secs} Sek. • +${bonus} ⭐`;
+
+      document.getElementById('exam-review-list').innerHTML = reviewHtml;
+      showView('view-exam-result');
+
+      if (grade <= 2) {
+        launchConfetti();
+      }
+    }
+
+    /* ========================================================================
+       8. MODALS & KONFETTI-EFFEKT
+       ======================================================================== */
+    function openCheatSheet() {
+      document.getElementById('modal-cheatsheet').classList.add('open');
+    }
+
+    function closeCheatSheet() {
+      document.getElementById('modal-cheatsheet').classList.remove('open');
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, text, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = text;
+      confirmCallback = onOk;
+      document.getElementById('modal-confirm').classList.add('open');
+    }
+
+    function closeConfirm() {
+      document.getElementById('modal-confirm').classList.remove('open');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      const cb = confirmCallback;
+      closeConfirm();
+      if (cb) cb();
+    });
+
+    // Leichtgewichtiger Konfetti-Effekt auf Canvas
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899'];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.4,
+        w: randInt(7, 13),
+        h: randInt(5, 9),
+        vx: (Math.random() - 0.5) * 4,
+        vy: Math.random() * 4 + 3,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2,
+        color: pick(colors)
+      }));
+
+      let frames = 0;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 130) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* ========================================================================
+       9. INITIALISIERUNG
+       ======================================================================== */
+    window.onload = function () {
+      loadStats();
+      updateHeaderUI();
+    };
+  </script>
+</body>
+</html>
